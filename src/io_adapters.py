@@ -29,7 +29,23 @@ CACHE_DIR.mkdir(exist_ok=True)
 
 @logfire.instrument("datalab.process")
 def process_with_datalab_cached(file_path: str) -> Dict:
-    """Process PDF with Datalab, saving polling URL for resumption."""
+    """Processes a PDF file using the Datalab API with caching and resumption.
+
+    This function submits a PDF to Datalab for analysis. It supports caching to avoid
+    re-processing the same file. It also saves the polling URL to a file, allowing it
+    to resume monitoring an existing job if the process is interrupted.
+
+    Args:
+        file_path (str): The local path to the PDF file.
+
+    Returns:
+        Dict: The JSON response from Datalab as a dictionary.
+
+    Raises:
+        ValueError: If the 'DATALAB_API_KEY' environment variable is not set.
+        Exception: If the Datalab API returns an error.
+        TimeoutError: If the Datalab job does not complete within the polling timeout.
+    """
     DATALAB_API_KEY = os.getenv("DATALAB_API_KEY")
     if not DATALAB_API_KEY:
         raise ValueError("DATALAB_API_KEY environment variable not set")
@@ -114,7 +130,19 @@ def process_with_datalab_cached(file_path: str) -> Dict:
 
 @logfire.instrument("text.extract")
 def extract_text_from_datalab(datalab_result: Dict) -> str:
-    """Extract text from Datalab JSON."""
+    """Extracts and concatenates all text content from a Datalab JSON result.
+
+    This function navigates the nested structure of the Datalab JSON output,
+    extracts text from HTML blocks, and cleans it by removing HTML tags.
+
+    Args:
+        datalab_result (Dict): The dictionary parsed from the Datalab API's
+                               JSON response.
+
+    Returns:
+        str: A single string containing all the extracted text, with different
+             text blocks separated by newlines.
+    """
     full_text = ""
     try:
         for page in datalab_result.get("json", {}).get("children", []):
@@ -129,7 +157,22 @@ def extract_text_from_datalab(datalab_result: Dict) -> str:
 
 @logfire.instrument("images.render")
 def pdf_to_images_cached(pdf_path: str, max_pages: int = 10) -> List[Tuple]:
-    """Convert PDF to images using pdf2image."""
+    """Converts a PDF file to a list of base64-encoded images, with caching.
+
+    This function uses the 'pdf2image' library to render pages of a PDF as PNG images.
+    The images are then base64-encoded. Results are cached to a pickle file to speed
+    up subsequent requests for the same PDF.
+
+    Args:
+        pdf_path (str): The local path to the PDF file.
+        max_pages (int, optional): The maximum number of pages to convert.
+                                   Defaults to 10.
+
+    Returns:
+        List[Tuple]: A list of tuples, where each tuple contains the page number (int),
+                     the media type (str, e.g., 'image/png'), and the base64-encoded
+                     image data (str).
+    """
     cache_key = f"images_{Path(pdf_path).stem}.pkl"
     cache_file = CACHE_DIR / cache_key
 

@@ -14,6 +14,12 @@ from src.pipeline import full_pipeline
 
 
 def main():
+    """Command-line interface for the submittal extractor.
+
+    This function parses command-line arguments to get the path to a PDF file,
+    runs the full extraction pipeline on it, and prints the extracted products
+    as a JSON object to the console.
+    """
     if len(sys.argv) != 2:
         print("Usage: python cli.py <pdf_path>")
         sys.exit(1)
