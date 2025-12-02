@@ -205,16 +205,28 @@ def _make_metric_plots(filename: str, products: List[Dict], expected: List[Dict]
         return None, None
 
 
-def run_extraction_pipeline(pdf_file) -> Tuple[str, str, str, str, str, Any, Any]:
-    """
-    Run the complete extraction pipeline and return detailed results.
-    
+def run_extraction_pipeline(pdf_file) -> Tuple[str, str, str, str, str, Any, Any, Any]:
+    """Runs the full extraction pipeline and formats the results for the Gradio UI.
+
+    This function is the main callback for the Gradio 'Run' button. It takes an
+    uploaded PDF file, executes the `full_pipeline`, and then processes the
+    output into a series of formatted strings and plots for display in the
+    dashboard.
+
+    Args:
+        pdf_file: The uploaded file object from Gradio, which has a .name attribute
+                  with the path to the temporary file.
+
     Returns:
-        - Pipeline status
-        - Stage 1 (Candidate extraction) results
-        - Stage 2 (Visual selection) results  
-        - Final products JSON
-        - Evaluation results
+        A tuple containing various outputs for the Gradio interface:
+        - A string with the overall pipeline status.
+        - A formatted string for the Stage 1 results.
+        - A formatted string for the Stage 2 results.
+        - A formatted string for the final selected products.
+        - A markdown block with the final products in JSON format and evaluation metrics.
+        - A matplotlib figure showing candidates vs. selected counts.
+        - A matplotlib figure with evaluation metrics (Precision, Recall, F1).
+        - A matplotlib figure showing TP/FP/FN counts.
     """
     if pdf_file is None:
         return "No file uploaded", "", "", "", ""
@@ -359,7 +371,16 @@ def run_extraction_pipeline(pdf_file) -> Tuple[str, str, str, str, str, Any, Any
 
 
 def create_gradio_interface():
-    """Create and configure the Gradio interface."""
+    """Creates and configures the Gradio user interface for the dashboard.
+
+    This function defines the layout and components of the web dashboard using
+    the Gradio library. It includes file upload controls, document preview,
+    results panels, and metric plots. It also wires up the callback functions
+    to the UI elements.
+
+    Returns:
+        gradio.Blocks: The main Gradio Blocks object representing the entire UI.
+    """
     
     # Custom CSS for better styling
     css = """
@@ -501,7 +522,11 @@ def create_gradio_interface():
 
 
 def main():
-    """Main function to launch the Gradio app."""
+    """The main entry point for the Gradio application.
+
+    This function checks for the required environment variables, creates the
+    Gradio interface, and launches the web server to host the dashboard.
+    """
     print("🚀 Starting Submittal Extractor Dashboard...")
     
     # Check for required environment variables

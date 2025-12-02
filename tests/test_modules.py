@@ -6,13 +6,13 @@ import os
 from pathlib import Path
 
 # Add src to path
-sys.path.insert(0, str(Path(__file__).parent / "src"))
+sys.path.insert(0, ".")
 
 def test_json_utils():
     """Test JSON utility functions."""
     print("=== Testing json_utils ===")
     try:
-        from json_utils import _first_top_level_json_block, _clean_json_minor_issues, coerce_items_to_products
+        from src.json_utils import _first_top_level_json_block, _clean_json_minor_issues, coerce_items_to_products
         
         # Test JSON extraction
         test_text = 'Here is some text {"products": [{"name": "test"}]} and more text'
@@ -73,12 +73,12 @@ def test_imports():
     """Test that all modules can be imported without errors."""
     print("=== Testing Module Imports ===")
     modules = [
-        "types",
-        "json_utils", 
-        "io_adapters",
-        "stage1",
-        "stage2", 
-        "pipeline"
+        "src.types",
+        "src.json_utils",
+        "src.io_adapters",
+        "src.stage1",
+        "src.stage2",
+        "src.pipeline"
     ]
     
     failed_imports = []
@@ -102,7 +102,7 @@ def test_error_handling():
     print("=== Testing Error Handling ===")
     
     try:
-        from json_utils import _first_top_level_json_block, coerce_items_to_products
+        from src.json_utils import _first_top_level_json_block, coerce_items_to_products
         
         # Test with malformed JSON
         malformed = "not json at all"
